@@ -1,0 +1,21 @@
+# Auditoria do Purffle Shorts
+
+Base auditada em `ebb616f830b1daf89ad00d31d22b154448514dca`, Purffle Shorts 3.1.0. O inventário inclui 133 arquivos versionados, entre o pacote Python, Studio web/desktop, exemplos, notebook, empacotamento e CI. O `LICENSE` é MIT, copyright 2025 Purffle. Preserve o aviso na redistribuição. As fontes web têm licença OFL em separado. O licenciamento de conteúdo de terceiros requer verificação do material e de sua fonte.
+
+| Área | Implementação existente | Resultado para a operação |
+| --- | --- | --- |
+| Entradas | `cli.py`, `__main__.py`, `YT.py`, Studio, MCP e notebook | O módulo `nexus` isola o perfil de simulação. CLI e Studio upstream mantêm seus fluxos próprios. |
+| Pesquisa | `topics.py` lê arquivos, URLs, RSS, Wikipédia, Reddit, Trends e sugestões | Descoberta upstream é parcial como pesquisa editorial. Um tópico em tendência ainda requer fonte confiável e checagem. Nexus coleta pautas pelo RSS científico do JPL/NASA e guarda evidências e URLs no briefing. |
+| Roteiro e metadados | `llm.py`, `script.py`, `topics.py` e `seo.py` | O render recebe roteiro JSON revisado. O rascunho opcional reutiliza Ollama em loopback e o pipeline de documento. Requer modelo local e avaliação da qualidade. |
+| Voz, legendas e imagem | `tts.py`, `timing.py`, `media.py`, `overlays.py` | eSpeak NG em Linux, ilustrações locais e legendas embutidas + SRT. Tempos aproximados por fala/pausas. A voz, a disponibilidade de mídia e as licenças são pontos separados de qualidade. |
+| Edição | `render.py`, `ffmpeg.py`, `sfx.py`, `clipper.py` | H.264 via CPU. Clipping, rastreamento facial, GPU e transcrição neural ficam fora do fluxo Nexus. |
+| Fila | `history.py`, `autopilot.py` e `studio.py` | Histórico, ideias, estado de autopilot e fila de upload upstream persistem. A fila de processamento do Studio é em memória. Nexus mantém uma fila SQLite própria com reserva, reentrega e auditoria. |
+| Publicação | `youtube.py`, `pipeline.py`, `crosspost.py`, `notify.py` | Upload retomável, legendas opcionais, agendamento e limite de quota existem upstream. Nexus só monta o corpo da requisição. Upload ambíguo, vínculo com um canal e autorização real precisam ser verificados antes de ativação. |
+| Análise | `analytics.py` e `history.py` | O upstream coleta visualizações, curtidas e comentários pela Data API para IDs armazenados e usa resultados no roteiro. Retenção e tempo de exibição exigiriam integração separada com YouTube Analytics. Nexus mede o MP4 local. |
+| Distribuição | Docker, GitHub Actions e empacotamento desktop | CI renderiza o exemplo e arquiva o vídeo. A operação contínua exige armazenamento persistente em um host de trabalho. |
+
+O pacote exige Python ≥ 3.10. As dependências base incluem requests, python-dotenv, Pillow, edge-tts, imageio-ffmpeg, bibliotecas Google e Anthropic, mais tzdata no Windows. `pyproject.toml` e `requirements.txt` usam principalmente limites inferiores. Uma instalação nova pode resolver versões diferentes; registre a resolução ao investigar regressões. Para render, prefira FFmpeg e FFprobe de sistema, com libx264 e AAC. As dependências opcionais Whisper, Coqui, Kokoro, OpenCV e yt-dlp ampliam consumo ou compatibilidade e ficam fora do perfil inicial. O Windows usa voz local instalada. O Android antigo, especialmente com ABI de 32 bits, pode exigir compilação de dependências Python e tem restrições de tarefas de fundo.
+
+O demo upstream pode tentar Edge TTS ou fontes de rede e aceitar silêncio como contingência. Nexus desativa essas rotas, impede a publicação no seu comando e falha se não conseguir narrar. A migração upstream de `token.pickle` pressupõe arquivo local confiável. Evite esse formato em novas instalações.
+
+O canal ainda precisa de OAuth vinculado ao ID esperado, revisão dos escopos e confirmação dos limites e restrições do projeto Google. Antes de automatizar o upload, a operação também precisa reconciliar uploads de resultado incerto e testar deduplicação, política editorial e divulgação de mídia sintética. A arquitetura inicial usa disco local, sem depender de Supabase, Cloudflare ou assinatura do ChatGPT. Um banco remoto transacional e armazenamento de objetos seriam necessários para competir pela mesma fila em máquinas independentes.

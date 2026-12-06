@@ -29,7 +29,7 @@ from pathlib import Path
 from . import ffmpeg
 from .config import Settings
 from .timing import Word, anchored_timings, estimate_timings, tokenize, transfer_timings
-from .utils import PermanentError, http, raise_for_status, with_retries
+from .utils import PermanentError, http, raise_for_status, redact, with_retries
 
 log = logging.getLogger("purffle")
 
@@ -223,6 +223,8 @@ def _system(text: str, out: Path, settings: Settings) -> tuple[Path, list[Word],
     txt = out / "voice.txt"
     txt.write_text(text, encoding="utf-8")
     voice = settings.tts_voice or ""
+    env = None
+    cwd = None
     if sys.platform == "darwin":
         raw = out / "voice.aiff"
         cmd = ["say", "-r", str(int(185 * _rate_multiplier(settings.tts_rate))), "-o", str(raw), "-f", str(txt)]
@@ -231,17 +233,34 @@ def _system(text: str, out: Path, settings: Settings) -> tuple[Path, list[Word],
     elif sys.platform.startswith("win"):
         raw = out / "voice.wav"
         ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-              f"$s.SetOutputToWaveFile('{raw}'); $s.Speak([IO.File]::ReadAllText('{txt}')); $s.Dispose()")
-        cmd = ["powershell", "-NoProfile", "-Command", ps]
+              "try { "
+              "if ($env:NEXUS_SAPI_VOICE) { "
+              "$s.SelectVoice($env:NEXUS_SAPI_VOICE) "
+              "} elseif ($env:NEXUS_SAPI_LANGUAGE) { "
+              "$culture = [Globalization.CultureInfo]::GetCultureInfo($env:NEXUS_SAPI_LANGUAGE); "
+              "$s.SelectVoiceByHints([System.Speech.Synthesis.VoiceGender]::NotSet, "
+              "[System.Speech.Synthesis.VoiceAge]::NotSet, 0, $culture); "
+              "if ($s.Voice.Culture.Name -ne $culture.Name) { throw 'Requested voice culture unavailable' } "
+              "}; $s.SetOutputToWaveFile($env:NEXUS_SAPI_WAV); "
+              "$s.Speak([IO.File]::ReadAllText($env:NEXUS_SAPI_TEXT)) "
+              "} finally { $s.Dispose() }")
+        cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", "$ErrorActionPreference='Stop'; " + ps]
+        env = {**os.environ, "NEXUS_SAPI_VOICE": voice, "NEXUS_SAPI_WAV": str(raw),
+               "NEXUS_SAPI_TEXT": str(txt),
+               "NEXUS_SAPI_LANGUAGE": settings.language if not settings.tts_fallback else ""}
     else:
         raw = out / "voice.wav"
-        exe = "espeak-ng"
-        cmd = [exe, "-v", voice or settings.language, "-s", str(int(165 * _rate_multiplier(settings.tts_rate))),
-               "-w", str(raw), "-f", str(txt)]
+        cwd = out
+        # eSpeak NG truncates long absolute input filenames in some Linux builds.
+        cmd = ["espeak-ng", "-v", voice or settings.language.lower(),
+               "-s", str(int(165 * _rate_multiplier(settings.tts_rate))), "-w", raw.name, "-f", txt.name]
     try:
-        subprocess.run(cmd, check=True, capture_output=True, timeout=300)
+        subprocess.run(cmd, check=True, capture_output=True, timeout=300, env=env, cwd=cwd)
     except FileNotFoundError as e:
         raise PermanentError(f"System voice not available ({cmd[0]} missing). On Linux: apt install espeak-ng") from e
+    except subprocess.CalledProcessError as e:
+        detail = e.stderr.decode("utf-8", errors="replace").strip()
+        raise PermanentError(f"{cmd[0]} exited with code {e.returncode}: {redact(detail)[:300]}") from e
     return raw, [], voice or "system-default"
 
 
