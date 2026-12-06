@@ -87,7 +87,7 @@ def resolve_font(settings: Settings, style_font: str = "anton") -> tuple[Path | 
     if settings.caption_font and Path(settings.caption_font).exists():
         return Path(settings.caption_font), Path(settings.caption_font).stem
     key = font_key(settings.language, style_font)
-    path = ensure_font(key, settings.data_path)
+    path = ensure_font(key, settings.data_path) if settings.download_fonts else None
     if path:
         return path, FONT_SOURCES[key][2]
     for cand in SYSTEM_BOLD:

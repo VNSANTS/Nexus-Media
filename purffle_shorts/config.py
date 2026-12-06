@@ -125,6 +125,7 @@ class Settings:
 
     # --- voice ----------------------------------------------------------------------------
     tts_engine: str = "edge"          # edge|openai|elevenlabs|kokoro|coqui|system|silent
+    tts_fallback: bool = True         # allow another engine if the requested voice fails
     tts_voice: str = ""               # blank = best default for the language; comma list = rotate
     tts_voice_b: str = ""             # second speaker (dialogue and chat formats); blank = automatic
     tts_rate: str = "+8%"             # edge-tts speaking rate
@@ -163,6 +164,7 @@ class Settings:
     end_cta: str = "Follow for more!"
     caption_style: str = "bold"       # bold|boxed|neon|clean|karaoke|minimal
     caption_position: str = "center"  # upper|center|lower
+    download_fonts: bool = True
     caption_font: str = ""
     caption_fontsize: int = 0         # 0 = auto
     caption_max_words: int = 3

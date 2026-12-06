@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {
+      "url": "https://science.nasa.gov/venus/facts/",
+      "finding": "Vênus completa uma rotação em 243 dias terrestres e uma órbita em cerca de 225. Gira no sentido oposto ao da maioria dos planetas e o Sol nasce a oeste."
+    },
+    {
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "finding": "O dia solar equivale a cerca de 117 dias terrestres, conforme a linha Length of day da ficha planetária."
+    }
+  ],
+  "visual_rights": "Ilustrações esquemáticas originais da Operação 001, distribuídas sob a licença MIT deste repositório.",
+  "script": {
+    "language": "pt-BR",
+    "topic": "A rotação de Vênus",
+    "title": "Em Vênus, um dia pode durar mais que um ano",
+    "description": "Em Vênus, a volta em torno do próprio eixo demora mais do que a volta em torno do Sol. O dia solar, porém, dura cerca de 117 dias terrestres. Ilustrações esquemáticas, fora de escala.",
+    "hook_text": "UM DIA MAIOR QUE UM ANO?",
+    "style": "facts",
+    "category": "education",
+    "hashtags": ["#ciencia", "#venus", "#curiosidades"],
+    "tags": ["Vênus", "astronomia", "sistema solar"],
+    "scenes": [
+      {"narration": "Em Vênus, uma volta no próprio eixo dura mais que um ano. Como isso é possível?", "search_query": "planeta"},
+      {"narration": "O planeta leva duzentos e quarenta e três dias terrestres para girar uma vez. Nesse tempo, já completou sua órbita ao redor do Sol, que leva cerca de duzentos e vinte e cinco dias.", "search_query": "orbita"},
+      {"narration": "E Vênus gira ao contrário da maioria dos planetas. Lá, o Sol nasce no oeste. Entre dois nasceres do Sol, passam cerca de cento e dezessete dias terrestres.", "search_query": "horizonte"},
+      {"narration": "É por isso que o dia solar e o tempo de uma rotação dão respostas tão diferentes.", "search_query": "rotacao"}
+    ]
+  }
+}

@@ -131,3 +131,7 @@ Depois é só pedir, por exemplo: "crie uma história em mensagens de texto de 3
 ## Licença
 
 MIT. Feito por [Chaman Raj](https://github.com/Chamanrajragu) · [purffle.com](https://purffle.com/purffle-shorts/). Sem vínculo com YouTube, OpenAI, Anthropic, Google, Microsoft, Pexels, Pixabay, Pollinations ou Reddit.
+
+## Nexus Media — Operação 001
+
+O perfil Nexus produz Shorts em português brasileiro a partir de briefings revisados, com fila persistente, voz local e simulação de publicação. Consulte o [manual da operação](docs/nexus-operacao.md), a [auditoria](docs/nexus-auditoria.md) e o [progresso](docs/nexus-progresso.md).

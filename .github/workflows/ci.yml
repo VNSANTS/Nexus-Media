@@ -27,6 +27,34 @@ jobs:
       - name: Tests (includes an offline end-to-end render)
         run: pytest -q
 
+  nexus-simulation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng
+      - run: pip install -e .
+      - name: Produce and decode the Portuguese sample
+        run: |
+          python -m purffle_shorts.nexus enqueue examples/nexus/venus.json --media examples/nexus/illustrations
+          output="$(python -m purffle_shorts.nexus work)"
+          python -m purffle_shorts.nexus status
+          ffmpeg -v error -xerror -i "$output/short.mp4" -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-001-simulation
+          path: |
+            data/nexus/runs/*/*/output/*/short.mp4
+            data/nexus/runs/*/*/output/*/captions.srt
+            data/nexus/runs/*/*/output/*/nexus.json
+            data/nexus/runs/*/*/output/*/cover.jpg
+          if-no-files-found: error
+          retention-days: 7
+
   docker:
     runs-on: ubuntu-latest
     steps:
