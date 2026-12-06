@@ -25,7 +25,7 @@ Use o Python do ambiente virtual nos comandos seguintes. A rota Windows nativa d
 
 ## Pesquisa e execução
 
-1. Para descobrir uma pauta, execute `python -m purffle_shorts.nexus research notas.md`. O coletor lê o RSS de ciência da NASA. Em seguida, anote o que cada fonte sustenta em `sources` e guarde a URL HTTPS canônica. Redija um roteiro original em português brasileiro, com uma quebra por cena. [Briefing de Vênus](../examples/nexus/venus.json)
+1. Para descobrir uma pauta, execute `python -m purffle_shorts.nexus research notas.md`. O coletor lê o RSS científico do JPL/NASA. Em seguida, anote o que cada fonte sustenta em `sources` e guarde a URL HTTPS canônica. Redija um roteiro original em português brasileiro, com uma quebra por cena. [Briefing de Vênus](../examples/nexus/venus.json)
 2. Com Ollama local e um modelo já disponível, é possível iniciar com `python -m purffle_shorts.nexus draft notas.md briefing.json --model MODELO`. Revise o texto, preencha `sources` e confirme que o roteiro está em pt-BR. O rascunho é opcional.
 3. Para suas ilustrações JPEG/PNG, preencha `visual_rights` e passe `--media`. Nomeie as imagens com termos presentes em `search_query`. Sem imagens o Purffle desenha fundos procedurais.
 

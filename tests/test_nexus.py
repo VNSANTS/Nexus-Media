@@ -37,6 +37,10 @@ def test_schedule_claim_recovery_and_fencing(tmp_path):
     ]
 
 
+    queue.retry(job_id, release + LEASE_SECONDS + 123)
+    assert queue.claim(release + LEASE_SECONDS + 123)["attempt"] == 1
+
+
 def test_simulation_never_calls_platform(tmp_path, monkeypatch):
     from purffle_shorts import nexus
 

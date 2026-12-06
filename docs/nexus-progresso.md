@@ -5,6 +5,7 @@
 - Auditado Purffle Shorts 3.1.0 no commit `ebb616f`. Inventário, cobertura e limites constam na [auditoria](nexus-auditoria.md).
 - Implementados briefing verificável, fila SQLite, liberação com horário e fuso, deduplicação, três tentativas automáticas, reserva com expiração, reprocessamento e eventos persistentes. Adicionados comandos de pesquisa por RSS e rascunho opcional com Ollama local.
 - A voz local falhou na primeira tentativa do ensaio por falta de uma biblioteca compartilhada. O erro foi registrado. A instalação local da biblioteca permitiu executar a tentativa seguinte. Essa execução revelou a busca upstream de fontes pela rede. O perfil Nexus passou a usar fontes locais e o vídeo abaixo foi renderizado novamente.
+- A URL inicial de ciência da NASA não retornou RSS XML válido. O coletor foi movido para o RSS científico do JPL/NASA e retornou uma pauta verificável sobre ondas de Kelvin observadas pelo satélite SWOT.
 - A simulação usa corpo de requisição privado e transporte desativado. Nenhum vídeo foi enviado ao YouTube.
 
 ## Evidência do primeiro vídeo
@@ -20,7 +21,7 @@
 | Decodificação completa | `ffmpeg -v error -xerror -i short.mp4 -f null -` concluído com código 0 |
 | SHA-256 do arquivo local | `ba6edbd0d3655cc30bdf17bea2b2024361683fbf468034866bcaaae073078774` |
 
-`ruff check .`, `node --check purffle_shorts/web/app.js`, `pip check`, `git diff --check` e os dois testes direcionados do Nexus passaram localmente. Os testes direcionados cobrem agendamento, concorrência, expiração, proteção contra confirmação de tentativa antiga e bloqueio de chamadas de plataforma. A suíte base em sandbox teve 240 testes aprovados, 1 ignorado, 3 falhas e 21 erros por restrição a sockets. A suíte ampliada foi relançada com sockets locais habilitados.
+`ruff check .`, `node --check purffle_shorts/web/app.js`, `pip check`, `git diff --check` e os dois testes direcionados do Nexus passaram localmente. Os testes direcionados cobrem agendamento, concorrência, expiração, proteção contra confirmação de tentativa antiga e bloqueio de chamadas de plataforma. A suíte base em sandbox teve 240 testes aprovados, 1 ignorado, 3 falhas e 21 erros por restrição a sockets. Com sockets locais habilitados, a suíte ampliada teve 265 aprovados, 1 ignorado e 1 falha. O teste que falhou revelou que o seletor de fundos do Studio varria o diretório de trabalho quando nenhum fundo estava configurado, incluindo o próprio vídeo Nexus. A busca passou a usar apenas os diretórios configurados, e a suíte foi relançada com os MP4 ainda presentes.
 
 ## Pendente de validação
 

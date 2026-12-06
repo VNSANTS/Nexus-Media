@@ -232,6 +232,8 @@ def test_studio_overrides_and_background_list(settings, tmp_path, monkeypatch):
     bgs.mkdir(parents=True)
     (bgs / "parkour.mp4").write_bytes(b"x")
     (bgs / "readme.txt").write_text("x")
+    (tmp_path / "short.mp4").write_bytes(b"generated output")
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("STUDIO_TOKEN", "fixed-token")
     app = ST.StudioServer(settings.with_overrides(media_dir=str(tmp_path / "media")))
     try:

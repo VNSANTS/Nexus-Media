@@ -5,7 +5,7 @@ Base auditada em `ebb616f830b1daf89ad00d31d22b154448514dca`, Purffle Shorts 3.1.
 | Área | Implementação existente | Resultado para a operação |
 | --- | --- | --- |
 | Entradas | `cli.py`, `__main__.py`, `YT.py`, Studio, MCP e notebook | O módulo `nexus` isola o perfil de simulação. CLI e Studio upstream mantêm seus fluxos próprios. |
-| Pesquisa | `topics.py` lê arquivos, URLs, RSS, Wikipédia, Reddit, Trends e sugestões | Descoberta upstream é parcial como pesquisa editorial. Um tópico em tendência ainda requer fonte confiável e checagem. Nexus coleta pautas pelo RSS de ciência da NASA e guarda evidências e URLs no briefing. |
+| Pesquisa | `topics.py` lê arquivos, URLs, RSS, Wikipédia, Reddit, Trends e sugestões | Descoberta upstream é parcial como pesquisa editorial. Um tópico em tendência ainda requer fonte confiável e checagem. Nexus coleta pautas pelo RSS científico do JPL/NASA e guarda evidências e URLs no briefing. |
 | Roteiro e metadados | `llm.py`, `script.py`, `topics.py` e `seo.py` | O render recebe roteiro JSON revisado. O rascunho opcional reutiliza Ollama em loopback e o pipeline de documento. Requer modelo local e avaliação da qualidade. |
 | Voz, legendas e imagem | `tts.py`, `timing.py`, `media.py`, `overlays.py` | eSpeak NG em Linux, ilustrações locais e legendas embutidas + SRT. Tempos aproximados por fala/pausas. A voz, a disponibilidade de mídia e as licenças são pontos separados de qualidade. |
 | Edição | `render.py`, `ffmpeg.py`, `sfx.py`, `clipper.py` | H.264 via CPU. Clipping, rastreamento facial, GPU e transcrição neural ficam fora do fluxo Nexus. |

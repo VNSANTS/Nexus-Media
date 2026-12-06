@@ -589,10 +589,12 @@ class StudioServer:
         from .media import VIDEO_EXT
         s = self.settings
         out: list[dict] = []
+        roots = [Path(s.media_dir) / "backgrounds"]
         if s.background_video:
+            roots.insert(0, Path(s.background_video).expanduser())
             out.append({"path": s.background_video, "name": Path(s.background_video).name + (
                 " (random)" if Path(s.background_video).expanduser().is_dir() else "")})
-        for root in [Path(s.background_video).expanduser(), Path(s.media_dir) / "backgrounds"]:
+        for root in roots:
             if not root.is_dir():
                 continue
             for f in sorted(root.rglob("*")):

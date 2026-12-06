@@ -21,7 +21,7 @@ from .script import script_from_data
 from .utils import redact
 
 LANGUAGE = "pt-BR"
-RESEARCH_FEEDS = ["https://science.nasa.gov/feed/"]
+RESEARCH_FEEDS = ["https://www.jpl.nasa.gov/feeds/news/"]
 LOG = logging.getLogger("nexus")
 
 
