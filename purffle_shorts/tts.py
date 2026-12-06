@@ -29,7 +29,7 @@ from pathlib import Path
 from . import ffmpeg
 from .config import Settings
 from .timing import Word, anchored_timings, estimate_timings, tokenize, transfer_timings
-from .utils import PermanentError, http, raise_for_status, with_retries
+from .utils import PermanentError, http, raise_for_status, redact, with_retries
 
 log = logging.getLogger("purffle")
 
@@ -250,12 +250,15 @@ def _system(text: str, out: Path, settings: Settings) -> tuple[Path, list[Word],
     else:
         raw = out / "voice.wav"
         exe = "espeak-ng"
-        cmd = [exe, "-v", voice or settings.language, "-s", str(int(165 * _rate_multiplier(settings.tts_rate))),
+        cmd = [exe, "-v", voice or settings.language.lower(), "-s", str(int(165 * _rate_multiplier(settings.tts_rate))),
                "-w", str(raw), "-f", str(txt)]
     try:
         subprocess.run(cmd, check=True, capture_output=True, timeout=300, env=env)
     except FileNotFoundError as e:
         raise PermanentError(f"System voice not available ({cmd[0]} missing). On Linux: apt install espeak-ng") from e
+    except subprocess.CalledProcessError as e:
+        detail = e.stderr.decode("utf-8", errors="replace").strip()
+        raise PermanentError(f"{cmd[0]} exited with code {e.returncode}: {redact(detail)[:300]}") from e
     return raw, [], voice or "system-default"
 
 

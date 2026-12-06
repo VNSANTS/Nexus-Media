@@ -28,7 +28,7 @@ jobs:
         run: pytest -q
 
   nexus-simulation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -40,6 +40,7 @@ jobs:
       - run: pip install -e .
       - name: Produce and decode the Portuguese sample
         run: |
+          espeak-ng --voices=pt
           python -m purffle_shorts.nexus enqueue examples/nexus/venus.json --media examples/nexus/illustrations
           output="$(python -m purffle_shorts.nexus work)"
           python -m purffle_shorts.nexus status
