@@ -224,6 +224,7 @@ def _system(text: str, out: Path, settings: Settings) -> tuple[Path, list[Word],
     txt.write_text(text, encoding="utf-8")
     voice = settings.tts_voice or ""
     env = None
+    cwd = None
     if sys.platform == "darwin":
         raw = out / "voice.aiff"
         cmd = ["say", "-r", str(int(185 * _rate_multiplier(settings.tts_rate))), "-o", str(raw), "-f", str(txt)]
@@ -249,11 +250,12 @@ def _system(text: str, out: Path, settings: Settings) -> tuple[Path, list[Word],
                "NEXUS_SAPI_LANGUAGE": settings.language if not settings.tts_fallback else ""}
     else:
         raw = out / "voice.wav"
-        exe = "espeak-ng"
-        cmd = [exe, "-v", voice or settings.language.lower(), "-s", str(int(165 * _rate_multiplier(settings.tts_rate))),
-               "-w", str(raw), "-f", str(txt)]
+        cwd = out
+        # eSpeak NG truncates long absolute input filenames in some Linux builds.
+        cmd = ["espeak-ng", "-v", voice or settings.language.lower(),
+               "-s", str(int(165 * _rate_multiplier(settings.tts_rate))), "-w", raw.name, "-f", txt.name]
     try:
-        subprocess.run(cmd, check=True, capture_output=True, timeout=300, env=env)
+        subprocess.run(cmd, check=True, capture_output=True, timeout=300, env=env, cwd=cwd)
     except FileNotFoundError as e:
         raise PermanentError(f"System voice not available ({cmd[0]} missing). On Linux: apt install espeak-ng") from e
     except subprocess.CalledProcessError as e:

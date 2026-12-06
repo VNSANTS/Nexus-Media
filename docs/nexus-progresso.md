@@ -21,7 +21,11 @@
 | Decodificação completa | `ffmpeg -v error -xerror -i short.mp4 -f null -` concluído com código 0 |
 | SHA-256 do arquivo local | `ba6edbd0d3655cc30bdf17bea2b2024361683fbf468034866bcaaae073078774` |
 
-`ruff check .`, `node --check purffle_shorts/web/app.js`, `pip check`, `git diff --check` e os dois testes direcionados do Nexus passaram localmente. Os testes direcionados cobrem agendamento, concorrência, expiração, proteção contra confirmação de tentativa antiga e bloqueio de chamadas de plataforma. A suíte base em sandbox teve 240 testes aprovados, 1 ignorado, 3 falhas e 21 erros por restrição a sockets. Com sockets locais habilitados, a suíte ampliada teve 265 aprovados, 1 ignorado e 1 falha. O teste que falhou revelou que o seletor de fundos do Studio varria o diretório de trabalho quando nenhum fundo estava configurado, incluindo o próprio vídeo Nexus. A busca passou a usar apenas os diretórios configurados, e a suíte foi relançada com os MP4 ainda presentes.
+`ruff check .`, `node --check purffle_shorts/web/app.js`, `pip check`, `git diff --check` e os dois testes direcionados do Nexus passaram localmente. Os testes direcionados cobrem agendamento, concorrência, expiração, proteção contra confirmação de tentativa antiga e bloqueio de chamadas de plataforma. A suíte base em sandbox teve 240 testes aprovados, 1 ignorado, 3 falhas e 21 erros por restrição a sockets. Com sockets locais habilitados, a suíte ampliada teve 265 aprovados, 1 ignorado e 1 falha. O teste que falhou revelou que o seletor de fundos do Studio varria o diretório de trabalho quando nenhum fundo estava configurado, incluindo o próprio vídeo Nexus. A busca passou a usar apenas os diretórios configurados, e a suíte passou com os MP4 ainda presentes: 266 aprovados, 1 teste opcional pulado por falta de NumPy.
+
+## Validação em CI
+
+A primeira imagem hospedada retornou erro do eSpeak. No Ubuntu 24.04, a listagem confirmou a voz brasileira e o erro detalhado identificou que o eSpeak truncava caminhos absolutos compridos. O sintetizador passou a receber os nomes curtos dos arquivos no diretório de trabalho da tentativa. A validação do Draft PR inclui uma nova geração e decodificação no GitHub Actions.
 
 ## Pendente de validação
 
