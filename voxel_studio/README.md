@@ -20,7 +20,7 @@ $godot = "C:\Godot\Godot_console.exe" # ajuste para o nome real
 Pressione F6/F5 conforme apropriado para pré-visualizar o piloto. Para gravar, feche o editor e execute:
 
 ```powershell
-& $godot --path "$PWD\voxel_studio" --write-movie "$PWD\pilot.avi" --fixed-fps 30 --quit-after 300
+& $godot --path "$PWD\voxel_studio" --resolution 540x960 --write-movie "$PWD\pilot.avi" --fixed-fps 30 --quit-after 300
 if ($LASTEXITCODE -ne 0) { throw "Falha no Godot" }
 ffmpeg -n -i pilot.avi -an -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p pilot.mp4
 ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,duration -of json pilot.mp4
