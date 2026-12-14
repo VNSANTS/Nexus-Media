@@ -1,0 +1,23 @@
+{
+  "file": "O-Sinal.mp4",
+  "sha256": "5d6abac1e7c255d759e2cca725b3b26eb65146d39bbfd8ae678bef9bcb508c48",
+  "bytes": 16648665,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames": 960,
+  "seconds": 32,
+  "pcm_peak": 0.759,
+  "voice_seconds": [
+    1.9854,
+    2.0417,
+    2.0341,
+    1.9011,
+    1.3844,
+    2.2263,
+    1.9423,
+    2.2249
+  ],
+  "ffmpeg": "7.1-essentials_build-www.gyan.dev",
+  "decode": "OK"
+}
