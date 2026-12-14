@@ -4,6 +4,7 @@ from pathlib import Path
 from functools import lru_cache
 from studio import faces, np, Image, ImageDraw, ImageFont, ImageChops, ff, boxes, pack, raster, light, smooth, PROFILES
 import lia
+from PIL import ImageColor, ImageFilter
 
 def norm(x):
     return unicodedata.normalize("NFKD",x.lower()).encode("ascii","ignore").decode()
@@ -16,10 +17,11 @@ places={
     'areia':'deserto|duna|areia',
     'neve':'neve|geleira|inverno',
     'vila':'cidade|vila|aldeia|casa|rua',
-    'lago':'lago|mar|agua|praia|cais|margem|rio'}
+    'lago':r'lago\w*|mar\b|agua\b|praia|cais|margem|rio\b'}
 def parse(text):
     shots=[]
     place='lago'
+    last_actor='lia'
     for line in text.splitlines():
         line=line.strip()
         if not line:continue
@@ -33,24 +35,39 @@ def parse(text):
                 if len(word)>25:raise ValueError('Palavra longa demais para a legenda')
                 if not chunks or len(chunks[-1])+len(word)>44:chunks.append(word)
                 else:chunks[-1]+=' '+word
-            for n,chunk in enumerate(chunks):
-                x=norm(direction or chunk)
+            for chunk in chunks:
+                # A direção pode substituir a ação narrada ou só sugerir a lente.
+                camera_only=norm(direction).strip() in ('close','plano geral','detalhe','panoramica')
+                x=norm(direction+' '+chunk if camera_only else direction or chunk)
                 def has(pattern):return bool(re.search(r'\b(?:'+pattern+r')',x))
-                match=next((k for k,v in places.items() if has(v)),None)
+                def action(pattern):
+                    return any(not re.search(r'\b(nao|nunca|sem|parou de)\s*$',x[:m.start()])
+                               for m in re.finditer(r'\b(?:'+pattern+r')',x))
+                found=[(m.start(),key) for key,pattern in places.items()
+                       for m in re.finditer(r'\b(?:'+pattern+r')',x)]
+                match=max(found)[1] if found else None
                 if match:place=match
-                run=has('corr|dispar|fug|atravess')
-                jump=has('salt|pul')
-                lift=has('ergu|levant|ilumin|apont|acend')
-                door=has('porta|portal|portao')
+                run=action('corr(?:e|i|a|o)|dispar|fug|atravess')
+                jump=action('salt|pul')
+                lift=action('ergu|levant|ilumin|apont|acend')
+                door=has(r'porta(?:s|l|o)?\b')
                 twin=has('duas|ambas|gemeas')
                 wall=has('lanternas|decima segunda')
                 hero=has('lia\\b|ela\\b|menin|garot|crianca|heroi|personagem|voce') or run or jump or lift or twin or has('camin|andou|passos')
-                father=has('pai|homem|senhor') and not hero
+                father=has(r'pai\b|homem|senhor') and not has(r'lia\b|ela\b|menina')
+                if has(r'ele\b') and not has(r'lia\b'):father=last_actor=='pai'
+                if father:
+                    hero=False
+                    last_actor='pai'
+                elif hero:last_actor='lia'
+                if not direction and not (hero or father) and has(r'ele\b|ficou|olhou|sorriu'):
+                    father=last_actor=='pai'
+                    hero=not father
                 shots.append(dict(text=chunk,place=place,description=direction,run=run,jump=jump,lift=lift,
-                    walk=has('camin|andou|anda|passos'),open=door and has('abr|abert'),door=door,
+                    walk=action('caminh(?:a|ou)|andou|anda|passos'),open=door and action('abr|abert'),door=door,
                     hero=hero and not wall,father=father,twin=twin,wall=wall,close=has('close|detalhe|rosto'),
                     rain=has('chuv|tempor|garoa'),rise=has('surg|emerg|subi|aparec') and place=='ponte',
-                    turn=has('virou|gir|voltou'),bell=has('sino'),wide=has('geral|panoram'),
+                    turn=action('virou|gir|voltou'),bell=has('sino'),wide=has('geral|panoram'),
                     fallback=not (match or hero or father or door or wall),index=len(shots)))
     if not shots:raise ValueError('Roteiro vazio')
     return shots
@@ -280,8 +297,7 @@ def frame(s,u,w):
             b(xx,yy,-2.83,.11,.11,.06,'#ffdd76')
         for j in range(12):
             x,y=(j%6-2.5)*.62,1.99+(j//6)*1.23
-            on=j<11 or (s['lift'] and u>.52)
-            if j==11 and not s['wall'] and s['lift']:on=False
+            on=j<11 or (s['wall'] and s['lift'] and u>.52)
             lamp(b,x,y,-2.85,on)
             b(x,y+.58,-2.85,.029,.46,.03,'#d89450')
             if on:glow(x,y,-2.62,'#ff9c41',.61 if j!=11 else 1.28)
@@ -355,13 +371,12 @@ def frame(s,u,w):
     d=ImageDraw.Draw(im)
     if .033<u<.953:
         words=s['text'].split()
-        label=s['text'] if len(s['text'])<=20 else min((' '.join(words[:i])+'\n'+' '.join(words[i:]) for i in range(1,len(words))),key=lambda a:max(map(len,a.splitlines())))
+        label=s['text'] if len(words)==1 or len(s['text'])<=20 else min((' '.join(words[:i])+'\n'+' '.join(words[i:]) for i in range(1,len(words))),key=lambda a:max(map(len,a.splitlines())))
         font=caption(w)
         if d.multiline_textbbox((0,0),label,font)[2]>w*.91:font=ImageFont.truetype('arialbd.ttf',int(font.size*w*.9/d.multiline_textbbox((0,0),label,font)[2]))
         d.multiline_text((w*.5,h*.804),label,font=font,anchor='mm',align='center',spacing=int(w*.012),fill='#fff8df',stroke_width=max(1,round(w*.005)),stroke_fill='#0b1023')
     return im
 
-from PIL import ImageColor, ImageFilter
 @lru_cache(None)
 def caption(w):return ImageFont.truetype('arialbd.ttf',round(w*.058))
 def board(shots,w=180):
@@ -393,18 +408,22 @@ def verify(path,shots,w,fps):
     with path.open('rb') as src:digest=hashlib.file_digest(src,'sha256').hexdigest()
     return dict(seconds=duration,width=w,height=w*16//9,fps=fps,frames=duration*fps,sha256=digest,bytes=path.stat().st_size,decode='OK')
 
-def produce(src,profile):
-    import trilha
+def produce(src,profile,plan_only=False):
     start=time.perf_counter()
     data=src.read_text(encoding='utf-8-sig')
     shots=parse(data)
+    if plan_only:profile='plano'
     root=Path('out')/(src.stem+'-'+hashlib.sha256(data.encode()).hexdigest()[:8])/profile
     root.mkdir(parents=True,exist_ok=True)
     print(root,flush=True)
+    for shot in shots:
+        if shot['fallback']:print(f"Plano {shot['index']+1}: sem ação reconhecida, mantendo ambiente {shot['place']}.")
     (root/'planos.json').write_text(json.dumps(shots,indent=2,ensure_ascii=False),encoding='utf8')
     board(shots,270).save(root/'prancha.png')
     subs=''.join(f"{j+1}\n{stamp(4000*j+132)} --> {stamp(4000*j+3812)}\n{s['text']}\n\n" for j,s in enumerate(shots))
     (root/'pt-BR.srt').write_text(subs,encoding='utf8')
+    if plan_only:return root
+    import trilha
     trilha.mix(shots,root)
     w,fps=PROFILES[profile]
     internal=1260 if profile=='master' else w
@@ -421,12 +440,12 @@ def produce(src,profile):
     tmp.replace(root/(src.stem+'.mp4'))
     result['elapsed']=round(time.perf_counter()-start,2)
     (root/'audit.json').write_text(json.dumps(result,indent=2))
-    print(result)
+    from finalizar import finish
+    finish(root/(src.stem+".mp4"))
 if __name__=='__main__':
     arg=argparse.ArgumentParser()
     arg.add_argument('script',type=Path,nargs='?',default=Path('EP03.txt'))
     arg.add_argument('--profile',choices=PROFILES,default='draft')
+    arg.add_argument('--plano',action='store_true',help='Gerar prancha, legendas e planos sem sintetizar ou codificar.')
     args=arg.parse_args()
-    produce(args.script,args.profile)
-
-
+    produce(args.script,args.profile,args.plano)

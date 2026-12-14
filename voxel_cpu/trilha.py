@@ -60,5 +60,3 @@ def mix(shots,folder):
         f.setparams((2,2,SR,len(pcm),'NONE','not compressed'))
         f.writeframes(pcm.tobytes())
     (folder/'voz.json').write_text(json.dumps(timings,indent=2))
-
-
