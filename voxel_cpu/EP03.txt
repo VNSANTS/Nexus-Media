@@ -4,9 +4,10 @@
 [Lia corre pela ponte, chuva] Lia correu antes que a ponte sumisse.
 [Lia caminha na floresta, vaga-lumes] Na mata, o sino tocou debaixo dos pés.
 [Caverna, plano geral da porta com sino] O sino era a fechadura de uma porta.
-[Caverna, Lia ergue a lanterna] Lia encostou a luz no metal.
+[Caverna, Lia ergue a lanterna] Lia ergueu a lanterna. O sino respondeu.
 [Detalhe da porta que se abre na caverna] Do outro lado, alguém chorava.
 [Lia na oficina, relógios, close] Era a voz do pai dela.
 [Oficina, pai sozinho entre relógios] Filha, por que você voltou?
 [Oficina, plano geral das lanternas] Na parede, onze lanternas iguais à dela.
 [Oficina, detalhe da décima segunda lanterna acende] A décima segunda acendeu sozinha.
+
