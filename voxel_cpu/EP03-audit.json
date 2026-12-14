@@ -1,0 +1,15 @@
+{
+  "seconds": 48,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames": 1440,
+  "sha256": "259324b7905343a24d5b62b9cc2ec8622353dceb06b6d73f334d3d908b72c3c0",
+  "bytes": 41861024,
+  "decode": "OK",
+  "elapsed": 498.43,
+  "gain_db": -2.4,
+  "LUFS": -14.1,
+  "true_peak_db": -3.0,
+  "black_or_freeze_events": 0
+}
